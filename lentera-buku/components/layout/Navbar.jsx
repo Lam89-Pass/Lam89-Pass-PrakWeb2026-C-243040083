@@ -5,43 +5,30 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
     Truck,
-    ShieldCheck,
-    BadgePercent,
     BookOpen,
-    Headphones,
     Search,
-    Heart,
     ShoppingCart,
     User,
     Menu,
     X,
-    ChevronDown,
-    Home,
-    Zap,
-    Award,
-    Newspaper,
-    Percent,
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
-import { daftarKategori } from '@/data/buku';
 
-const subMenuLinks = [
-    { href: '/', label: 'Beranda', icon: Home },
-    { href: '/buku', label: 'Katalog Buku', icon: BookOpen },
-    { href: '/buku?filter=flash-sale', label: 'Flash Sale', icon: Zap },
-    { href: '/buku?sort=terlaris', label: 'Buku Terlaris', icon: Award },
-    { href: '/buku?filter=baru', label: 'Buku Baru', icon: Newspaper, badge: 'New' },
-    { href: '/tentang', label: 'Promo', icon: Percent },
+const navLinks = [
+    { href: '/', label: 'Beranda' },
+    { href: '/buku', label: 'Kategori' },
+    { href: '/tentang', label: 'Tentang' },
+    { href: '/kontak', label: 'Kontak' },
 ];
 
 export default function Navbar() {
     const pathname = usePathname();
     const router = useRouter();
-    const { totalItem, wishlist } = useCart();
+    const { totalItem } = useCart();
 
     const [kataKunci, setKataKunci] = useState('');
-    const [dropdownKategori, setDropdownKategori] = useState(false);
     const [mobileMenu, setMobileMenu] = useState(false);
+    const [bannerTampil, setBannerTampil] = useState(true);
     const [modalLogin, setModalLogin] = useState(false);
     const [namaUser, setNamaUser] = useState('');
     const [inputNama, setInputNama] = useState('');
@@ -60,126 +47,99 @@ export default function Navbar() {
         setModalLogin(false);
     }
 
+    function isAktif(href) {
+        if (href === '/') return pathname === '/';
+        return pathname.startsWith(href);
+    }
+
     return (
         <>
-            <header className="sticky top-0 z-40 w-full bg-white shadow-xs">
-                <div className="bg-[#1D1A2B] py-2 text-[11px] text-slate-200">
-                    <div className="container-toko flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-                            <span className="inline-flex items-center gap-1.5">
-                                <Truck className="h-3.5 w-3.5 text-orange-400" />
-                                <span>Gratis Ongkir ke Seluruh Indonesia</span>
-                            </span>
-                            <span className="hidden text-slate-600 sm:inline">|</span>
-                            <span className="hidden items-center gap-1.5 sm:inline-flex">
-                                <ShieldCheck className="h-3.5 w-3.5 text-orange-400" />
-                                <span>100% Buku Original &amp; Bergaransi</span>
-                            </span>
-                            <span className="hidden text-slate-600 md:inline">|</span>
-                            <span className="hidden items-center gap-1.5 md:inline-flex">
-                                <BadgePercent className="h-3.5 w-3.5 text-orange-400" />
-                                <span>Diskon Spesial Setiap Minggu</span>
-                            </span>
-                        </div>
-
-                        <div className="flex items-center gap-3 text-slate-300">
-                            <Link href="/tentang" className="inline-flex items-center gap-1 hover:text-orange-400">
-                                <BookOpen className="h-3.5 w-3.5" />
-                                <span>Bantuan</span>
-                            </Link>
-                            <span className="text-slate-600">|</span>
-                            <Link href="/kontak" className="inline-flex items-center gap-1 hover:text-orange-400">
-                                <Headphones className="h-3.5 w-3.5" />
-                                <span>Hubungi Kami</span>
-                            </Link>
-                        </div>
+            <header className="sticky top-0 z-40 w-full bg-white">
+                {bannerTampil && (
+                    <div className="relative bg-[#FCEADA] py-2 text-center text-[11px] font-medium text-[#8A5A2E] sm:text-xs">
+                        <span className="inline-flex items-center justify-center gap-1.5">
+                            <Truck className="h-3.5 w-3.5" />
+                            <span>Gratis Ongkir untuk pembelian minimal Rp250.000</span>
+                        </span>
+                        <button
+                            type="button"
+                            onClick={() => setBannerTampil(false)}
+                            aria-label="Tutup pengumuman"
+                            className="absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer text-[#8A5A2E]/70 hover:text-[#8A5A2E]"
+                        >
+                            <X className="h-3.5 w-3.5" />
+                        </button>
                     </div>
-                </div>
+                )}
 
                 <div className="border-b border-slate-100 bg-white">
                     <div className="container-toko flex items-center justify-between gap-6 py-3.5">
-                        <Link href="/" className="flex shrink-0 items-center gap-2.5">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500 text-white shadow-xs">
-                                <BookOpen className="h-5 w-5 stroke-[2.4]" />
-                            </div>
-                            <div className="leading-tight">
-                                <span className="text-xl font-extrabold tracking-tight text-slate-900">
-                                    Lentera<span className="text-orange-500">Buku</span>
-                                </span>
-                                <span className="block text-[9px] font-bold tracking-[0.16em] text-slate-400 uppercase">
-                                    OFFICIAL BOOKSTORE
-                                </span>
-                            </div>
+                        <Link href="/" className="flex shrink-0 items-center gap-2">
+                            <BookOpen className="h-7 w-7 stroke-[1.8] text-orange-500" />
+                            <span className="text-xl font-extrabold tracking-tight text-slate-900">
+                                Lentera<span className="text-orange-500">Buku</span>
+                            </span>
                         </Link>
 
                         <form
                             onSubmit={handleSearch}
-                            className="hidden max-w-2xl flex-1 items-center md:flex"
+                            className="hidden max-w-md flex-1 items-center md:flex"
                         >
-                            <div className="relative flex w-full items-center rounded-full border border-slate-200 bg-slate-50/80 p-1 pl-4 transition focus-within:border-orange-400 focus-within:bg-white">
+                            <div className="flex w-full items-center rounded-full bg-slate-100 px-4 py-2 transition focus-within:bg-slate-50 focus-within:ring-1 focus-within:ring-orange-300">
                                 <Search className="h-4 w-4 shrink-0 text-slate-400" />
                                 <input
                                     type="text"
                                     value={kataKunci}
                                     onChange={(e) => setKataKunci(e.target.value)}
                                     maxLength={60}
-                                    placeholder="Cari judul buku, penulis, kategori, atau ISBN..."
-                                    className="w-full bg-transparent px-3 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none"
+                                    placeholder="Cari buku favoritmu..."
+                                    className="w-full bg-transparent px-2.5 py-0.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none"
                                 />
-                                <button
-                                    type="submit"
-                                    aria-label="Cari buku"
-                                    className="flex h-8 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-orange-500 text-white transition hover:bg-orange-600"
-                                >
-                                    <Search className="h-4 w-4" />
-                                </button>
                             </div>
                         </form>
 
-                        <div className="flex shrink-0 items-center gap-4 sm:gap-5">
-                            <Link
-                                href="/wishlist"
-                                className={`relative inline-flex items-center gap-1.5 text-xs font-semibold transition ${pathname === '/wishlist'
-                                        ? 'text-orange-600'
-                                        : 'text-slate-700 hover:text-orange-600'
-                                    }`}
-                            >
-                                <Heart className="h-4 w-4" />
-                                <span className="hidden sm:inline">Wishlist</span>
-                                {wishlist.length > 0 && (
-                                    <span className="rounded-full bg-orange-100 px-1.5 py-0.5 text-[10px] font-extrabold text-orange-600">
-                                        {wishlist.length}
-                                    </span>
-                                )}
-                            </Link>
+                        <nav aria-label="Menu Utama" className="hidden lg:block">
+                            <ul className="flex items-center gap-7">
+                                {navLinks.map((item) => (
+                                    <li key={item.href}>
+                                        <Link
+                                            href={item.href}
+                                            className={`relative inline-block pb-1 text-sm font-semibold transition ${isAktif(item.href)
+                                                ? 'text-orange-500'
+                                                : 'text-slate-700 hover:text-orange-500'
+                                                }`}
+                                        >
+                                            {item.label}
+                                            {isAktif(item.href) && (
+                                                <span className="absolute right-0 -bottom-0.5 left-0 h-0.5 rounded-full bg-orange-500" />
+                                            )}
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </nav>
 
+                        <div className="flex shrink-0 items-center gap-4">
                             <Link
                                 href="/keranjang"
-                                className={`relative inline-flex items-center gap-1.5 text-xs font-semibold transition ${pathname === '/keranjang'
-                                        ? 'text-orange-600'
-                                        : 'text-slate-700 hover:text-orange-600'
-                                    }`}
+                                aria-label="Keranjang"
+                                className="relative inline-flex items-center text-slate-700 transition hover:text-orange-600"
                             >
-                                <div className="relative">
-                                    <ShoppingCart className="h-4 w-4" />
-                                    <span className="absolute -top-2.5 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-extrabold text-white">
+                                <ShoppingCart className="h-5 w-5" />
+                                {totalItem > 0 && (
+                                    <span className="absolute -top-2 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-extrabold text-white">
                                         {totalItem}
                                     </span>
-                                </div>
-                                <span className="hidden sm:inline">Keranjang</span>
+                                )}
                             </Link>
 
                             <button
                                 type="button"
                                 onClick={() => setModalLogin(true)}
-                                className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-800 hover:text-orange-600"
+                                aria-label={namaUser ? `Halo, ${namaUser}` : 'Masuk / Daftar'}
+                                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-700 transition hover:bg-orange-100 hover:text-orange-600"
                             >
-                                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-orange-400 to-orange-600 text-white">
-                                    <User className="h-3.5 w-3.5" />
-                                </span>
-                                <span className="hidden sm:inline">
-                                    {namaUser ? `Halo, ${namaUser}` : 'Masuk / Daftar'}
-                                </span>
+                                <User className="h-4.5 w-4.5" />
                             </button>
 
                             <button
@@ -191,79 +151,6 @@ export default function Navbar() {
                                 {mobileMenu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
                             </button>
                         </div>
-                    </div>
-                </div>
-
-                <div className="hidden border-b border-slate-200/80 bg-white lg:block">
-                    <div className="container-toko flex items-center gap-6 py-2">
-                        <div className="relative">
-                            <button
-                                type="button"
-                                onClick={() => setDropdownKategori((prev) => !prev)}
-                                className="flex cursor-pointer items-center gap-2.5 rounded-lg bg-orange-500 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-orange-600"
-                            >
-                                <Menu className="h-4 w-4" />
-                                <span>Semua Kategori</span>
-                                <ChevronDown className="ml-2 h-3.5 w-3.5" />
-                            </button>
-
-                            {dropdownKategori && (
-                                <div
-                                    onMouseLeave={() => setDropdownKategori(false)}
-                                    className="absolute top-full left-0 z-50 mt-1.5 w-60 rounded-2xl border border-slate-200 bg-white p-2 shadow-lg"
-                                >
-                                    {daftarKategori.map((kat) => (
-                                        <Link
-                                            key={kat.slug}
-                                            href={`/buku?kategori=${encodeURIComponent(kat.slug)}`}
-                                            onClick={() => setDropdownKategori(false)}
-                                            className="block rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-orange-50 hover:text-orange-600"
-                                        >
-                                            {kat.nama}
-                                        </Link>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-
-                        <nav aria-label="Menu Kategori & Halaman">
-                            <ul className="flex items-center gap-6">
-                                {subMenuLinks.map((item) => {
-                                    const IconComponent = item.icon;
-                                    const aktif =
-                                        item.href === '/'
-                                            ? pathname === '/'
-                                            : item.href === '/buku'
-                                                ? pathname.startsWith('/buku')
-                                                : item.href === '/tentang'
-                                                    ? pathname === '/tentang'
-                                                    : false;
-
-                                    return (
-                                        <li key={item.label}>
-                                            <Link
-                                                href={item.href}
-                                                className={`relative inline-flex items-center gap-1.5 py-1.5 text-xs font-semibold transition ${aktif
-                                                        ? 'font-bold text-orange-500'
-                                                        : 'text-slate-600 hover:text-orange-500'
-                                                    }`}
-                                            >
-                                                <IconComponent className="h-3.5 w-3.5" />
-                                                <span>{item.label}</span>
-                                                {item.badge && (
-                                                    <span className="rounded-full bg-orange-500 px-1.5 py-0.2 text-[9px] font-extrabold text-white">
-                                                        {item.badge}
-                                                    </span>
-                                                )}
-                                                {aktif && (
-                                                    <span className="absolute right-0 -bottom-2 left-0 h-0.5 rounded-full bg-orange-500" />
-                                                )}
-                                            </Link>
-                                        </li>
-                                    );
-                                })}
-                            </ul>
-                        </nav>
                     </div>
                 </div>
 
@@ -285,9 +172,9 @@ export default function Navbar() {
                             </button>
                         </form>
                         <div className="grid grid-cols-2 gap-1.5">
-                            {subMenuLinks.map((item) => (
+                            {navLinks.map((item) => (
                                 <Link
-                                    key={item.label}
+                                    key={item.href}
                                     href={item.href}
                                     onClick={() => setMobileMenu(false)}
                                     className="rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-orange-50 hover:text-orange-600"
@@ -295,13 +182,6 @@ export default function Navbar() {
                                     {item.label}
                                 </Link>
                             ))}
-                            <Link
-                                href="/kontak"
-                                onClick={() => setMobileMenu(false)}
-                                className="rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-orange-50 hover:text-orange-600"
-                            >
-                                Kontak
-                            </Link>
                         </div>
                     </div>
                 )}
